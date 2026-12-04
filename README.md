@@ -391,6 +391,9 @@ const canceledTransfer = await fintocClient.v2.crossborder.transfers.cancel('xbt
 // Test mode only: simulates the credit of a transfer
 const creditedTransfer = await fintocClient.v2.crossborder.transfers.simulateCredit('xbt_87654321');
 
+// Test mode only: simulates the crypto deposit of a `usdt_to_mx` or `usdc_to_mx` transfer in `pending_funds`
+const depositedTransfer = await fintocClient.v2.crossborder.transfers.simulateDeposit('xbt_13572468');
+
 await fintocClient.v2.crossborder.beneficiaries.delete(beneficiary.id);
 ```
 
@@ -451,6 +454,17 @@ const refunds = await fintocClient.payouts.listResources('po_0ujsswThIGTUYm2K8Fj
 });
 for await (const refund of refunds) {
   console.log(refund.id, refund.amount);
+}
+```
+
+The items of a payout are available once its `items_status` is `ready` (the API responds `409` otherwise). They can be filtered by `resource_id` and `resource_type`:
+
+```javascript
+const items = await fintocClient.payouts.listItems('po_0ujsswThIGTUYm2K8FjOOfXtY1K', {
+  resource_type: ['refund', 'chargeback'],
+});
+for await (const item of items) {
+  console.log(item.id, item.resource_type, item.resource_id, item.net);
 }
 ```
 

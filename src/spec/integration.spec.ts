@@ -2110,6 +2110,29 @@ test('fintoc.payouts.listResources()', async (t) => {
   t.true(count > 0);
 });
 
+test('fintoc.payouts.listItems()', async (t) => {
+  const ctx: any = t.context;
+  const payoutId = 'po_12345';
+  const items = await ctx.fintoc.payouts.listItems(payoutId, {
+    resource_id: 'pi_12345',
+    resource_type: ['refund', 'chargeback'],
+    per_page: 300,
+  });
+
+  let count = 0;
+  for await (const item of items) {
+    count += 1;
+    t.is(item.constructor.name, 'PayoutItem');
+    t.is(item.method, 'get');
+    t.is(item.url, `v1/payouts/${payoutId}/items`);
+    t.is(item.params.resource_id, 'pi_12345');
+    t.deepEqual(item.params.resource_type, ['refund', 'chargeback']);
+    t.is(item.params.per_page, 300);
+  }
+
+  t.true(count > 0);
+});
+
 test('fintoc.taxStatements.list()', async (t) => {
   const ctx: any = t.context;
   const taxStatements = await ctx.fintoc.taxStatements.list({ link_token: 'link_token' });
@@ -2594,6 +2617,28 @@ test('fintoc.v2.crossborder.transfers.simulateCredit() with idempotency key', as
   const ctx: any = t.context;
   const transferId = 'xbt_12345';
   const transfer = await ctx.fintoc.v2.crossborder.transfers.simulateCredit(transferId, {
+    idempotency_key: 'idem_123',
+  });
+
+  t.is(transfer.headers['Idempotency-Key'], 'idem_123');
+  t.is(transfer.json.idempotency_key, undefined);
+});
+
+test('fintoc.v2.crossborder.transfers.simulateDeposit()', async (t) => {
+  const ctx: any = t.context;
+  const transferId = 'xbt_12345';
+  const transfer = await ctx.fintoc.v2.crossborder.transfers.simulateDeposit(transferId);
+
+  t.is(transfer.constructor.name, 'CrossborderTransfer');
+  t.is(transfer.method, 'post');
+  t.is(transfer.url, `v2/crossborder/transfers/${transferId}/simulate_deposit`);
+  t.true(transfer.headers['Idempotency-Key'] && transfer.headers['Idempotency-Key'].length > 0);
+});
+
+test('fintoc.v2.crossborder.transfers.simulateDeposit() with idempotency key', async (t) => {
+  const ctx: any = t.context;
+  const transferId = 'xbt_12345';
+  const transfer = await ctx.fintoc.v2.crossborder.transfers.simulateDeposit(transferId, {
     idempotency_key: 'idem_123',
   });
 
