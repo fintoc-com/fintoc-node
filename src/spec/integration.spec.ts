@@ -1423,6 +1423,18 @@ test('fintoc.v2.customers.update()', async (t) => {
   t.is(customer.json.metadata.channel, 'digital');
 });
 
+test('fintoc.v2.customers.update() clears the default payment method', async (t) => {
+  const ctx: any = t.context;
+  const customerId = 'customer_id';
+  const customer = await ctx.fintoc.v2.customers.update(customerId, {
+    default_payment_method: null,
+  });
+
+  t.is(customer.method, 'patch');
+  t.is(customer.url, `v2/customers/${customerId}`);
+  t.is(customer.json.default_payment_method, null);
+});
+
 test('fintoc.v2.checkoutSessions.list()', async (t) => {
   const ctx: any = t.context;
   const checkoutSessions = await ctx.fintoc.v2.checkoutSessions.list();
@@ -2314,6 +2326,8 @@ test('fintoc.v2.paymentMethods.create()', async (t) => {
       account_number: '000000000000000000',
       account_type: 'clabe',
       interval: 'month',
+      interval_count: 1,
+      expires_at: '2027-12-31T23:59:59Z',
       max_amount: 100000,
       account_holder: { name: 'Test Customer' },
       consent_documents: {
@@ -2334,6 +2348,8 @@ test('fintoc.v2.paymentMethods.create()', async (t) => {
     'mx_direct_debit[account_number]',
     'mx_direct_debit[account_type]',
     'mx_direct_debit[interval]',
+    'mx_direct_debit[interval_count]',
+    'mx_direct_debit[expires_at]',
     'mx_direct_debit[max_amount]',
     'mx_direct_debit[account_holder][name]',
     'mx_direct_debit[consent_documents][contract]',

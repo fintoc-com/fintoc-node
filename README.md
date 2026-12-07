@@ -337,12 +337,15 @@ await fintocClient.v2.recipients.delete(recipient.id);
 
 ### Customers
 
-Updating a customer replaces its whole `metadata`. Other fields are ignored:
+Updating a customer can replace its whole `metadata` and set its `default_payment_method`. Pass `null` to leave the customer without a default payment method:
 
 ```javascript
 const customer = await fintocClient.v2.customers.update('cus_0ujsswThIGTUYm2K8FjOOfXtY1K', {
   metadata: { channel: 'digital' },
+  default_payment_method: 'pm_2bArifJWQ6CiZSofWxBNL1Hri2u',
 });
+
+await fintocClient.v2.customers.update(customer.id, { default_payment_method: null });
 ```
 
 ### Account certificates
@@ -415,6 +418,7 @@ const paymentMethod = await fintocClient.v2.paymentMethods.create({
     account_number: '000000000000000000',
     account_type: 'clabe',
     interval: 'month',
+    interval_count: 1,
     max_amount: 100000,
     consent_documents: {
       contract: document('contract.pdf'),
