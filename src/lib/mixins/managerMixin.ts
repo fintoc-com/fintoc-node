@@ -173,11 +173,11 @@ export abstract class ManagerMixin<ResourceType extends IResourceMixin> {
   @canRaiseHTTPError
   protected async _create(args?: ResourceArguments): Promise<ResourceType> {
     const innerArgs = args || {};
-    const { path_ = this.buildPath(), idempotency_key: idempotencyKey } = innerArgs;
+    const { path_, idempotency_key: idempotencyKey } = innerArgs;
     const klass = await getResourceClass(this.#originatingClass.resource);
     const object = await resourceCreate<ResourceType>(
       this._client,
-      path_.toString(),
+      (path_ ?? this.buildPath()).toString(),
       klass,
       this.#handlers,
       this.#originatingClass.methods,
