@@ -26,4 +26,5 @@ export * from './transferReceipt';
 export * from './crossborderQuote';
 export * from './crossborderBeneficiary';
 export * from './crossborderTransfer';
+export * from './crossborderInvoice';
 export * from './accountCertificate';

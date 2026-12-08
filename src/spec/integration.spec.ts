@@ -2571,6 +2571,45 @@ test('fintoc.v2.crossborder.transfers.create() with idempotency key', async (t) 
   t.is(transfer.json.idempotency_key, undefined);
 });
 
+test('fintoc.v2.crossborder.invoices.create()', async (t) => {
+  const ctx: any = t.context;
+  const invoice = await ctx.fintoc.v2.crossborder.invoices.create({
+    file: { data: Buffer.from('pdf bytes'), filename: 'invoice-001.pdf', contentType: 'application/pdf' },
+  });
+
+  t.is(invoice.constructor.name, 'CrossborderInvoice');
+  t.is(invoice.method, 'post');
+  t.is(invoice.url, 'v2/crossborder/invoices');
+  t.true(invoice.multipart);
+  t.deepEqual(invoice.multipartFields, ['file']);
+  t.true(invoice.headers['Idempotency-Key'] && invoice.headers['Idempotency-Key'].length > 0);
+});
+
+test('fintoc.v2.crossborder.invoices.create() with idempotency key', async (t) => {
+  const ctx: any = t.context;
+  const invoice = await ctx.fintoc.v2.crossborder.invoices.create({
+    file: { data: Buffer.from('pdf bytes'), filename: 'invoice-001.pdf' },
+    idempotency_key: 'idem_123',
+  });
+
+  t.deepEqual(invoice.multipartFields, ['file']);
+  t.is(invoice.headers['Idempotency-Key'], 'idem_123');
+});
+
+test('fintoc.v2.crossborder.invoices.list() is not supported', (t) => {
+  const ctx: any = t.context;
+  t.throws(() => ctx.fintoc.v2.crossborder.invoices.list(), { instanceOf: TypeError });
+});
+
+test('fintoc.v2.crossborder.transfers.create() with invoice_id', async (t) => {
+  const ctx: any = t.context;
+  const transferData = { quote_id: 'xbq_12345', beneficiary_id: 'xbb_12345', invoice_id: 'xbi_12345' };
+  const transfer = await ctx.fintoc.v2.crossborder.transfers.create(transferData);
+
+  t.is(transfer.url, 'v2/crossborder/transfers');
+  t.like(transfer.json, transferData);
+});
+
 test('fintoc.v2.crossborder.transfers.list()', async (t) => {
   const ctx: any = t.context;
   const filters = { status: ['in_progress', 'failed'], direction: 'mx_to_usd' };

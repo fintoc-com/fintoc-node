@@ -24,3 +24,4 @@ export * from './crossborderManager';
 export * from './crossborderQuotesManager';
 export * from './crossborderBeneficiariesManager';
 export * from './crossborderTransfersManager';
+export * from './crossborderInvoicesManager';
