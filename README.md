@@ -400,6 +400,26 @@ const depositedTransfer = await fintocClient.v2.crossborder.transfers.simulateDe
 await fintocClient.v2.crossborder.beneficiaries.delete(beneficiary.id);
 ```
 
+Transfers to China or Hong Kong need an invoice. Upload it as a PDF and pass its `id` when you create the transfer:
+
+```javascript
+import fs from 'node:fs';
+
+const invoice = await fintocClient.v2.crossborder.invoices.create({
+  file: {
+    data: fs.readFileSync('invoice-001.pdf'),
+    filename: 'invoice-001.pdf',
+    contentType: 'application/pdf',
+  },
+});
+
+const invoicedTransfer = await fintocClient.v2.crossborder.transfers.create({
+  quote_id: 'xbq_12345678',
+  beneficiary_id: 'xbb_12345678',
+  invoice_id: invoice.id,
+});
+```
+
 ### Payment methods
 
 Mexican direct debit mandates are created as `multipart/form-data`. Nested fields are sent as `parent[child]` and the consent documents are passed as file descriptors:
