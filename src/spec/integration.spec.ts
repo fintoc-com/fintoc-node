@@ -1506,6 +1506,17 @@ test('fintoc.v2.checkoutSessions.confirm() with idempotency key', async (t) => {
   t.is(checkoutSession.headers['Idempotency-Key'], 'idem_123');
 });
 
+test('fintoc.v2.checkoutSessions.confirm() with metadata', async (t) => {
+  const ctx: any = t.context;
+  const checkoutSessionId = 'checkout_session_id';
+  const metadata = { order_id: 'order_123' };
+  const checkoutSession = await ctx.fintoc.v2.checkoutSessions.confirm(checkoutSessionId, { metadata });
+
+  t.is(checkoutSession.method, 'post');
+  t.is(checkoutSession.url, `v2/checkout_sessions/${checkoutSessionId}/confirm`);
+  t.is(checkoutSession.json.metadata.order_id, metadata.order_id);
+});
+
 test('fintoc.v2.invoices.list()', async (t) => {
   const ctx: any = t.context;
   const invoices = await ctx.fintoc.v2.invoices.list();
