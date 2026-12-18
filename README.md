@@ -362,7 +362,7 @@ console.log(accountCertificate.download_url);
 
 ### Crossborder
 
-Crossborder transfers convert funds between `MXN` and `USD`. First create a quote, then accept it with a transfer. Transfers from `MXN` to `USD` need a beneficiary:
+Crossborder transfers convert funds from `MXN` to `USD`, `EUR`, `USDT` or `USDC`, and back to `MXN` from `USD`, `USDT` or `USDC`. First create a quote for a `direction` (such as `mx_to_usd`, `mx_to_cn_hk` or `mx_to_eur`), then accept it with a transfer. Transfers out of `MXN` need a beneficiary:
 
 ```javascript
 const beneficiary = await fintocClient.v2.crossborder.beneficiaries.create({
@@ -400,10 +400,16 @@ const depositedTransfer = await fintocClient.v2.crossborder.transfers.simulateDe
 await fintocClient.v2.crossborder.beneficiaries.delete(beneficiary.id);
 ```
 
-Transfers to China or Hong Kong need an invoice. Upload it as a PDF and pass its `id` when you create the transfer:
+Transfers to China or Hong Kong use the `mx_to_cn_hk` direction, a `cn_hk_bank` beneficiary and an invoice. Upload the invoice as a PDF and pass its `id` when you create the transfer:
 
 ```javascript
 import fs from 'node:fs';
+
+const cnHkQuote = await fintocClient.v2.crossborder.quotes.create({
+  direction: 'mx_to_cn_hk',
+  beneficiary_id: 'xbb_12345678',
+  target_amount: 500000,
+});
 
 const invoice = await fintocClient.v2.crossborder.invoices.create({
   file: {
@@ -414,9 +420,35 @@ const invoice = await fintocClient.v2.crossborder.invoices.create({
 });
 
 const invoicedTransfer = await fintocClient.v2.crossborder.transfers.create({
-  quote_id: 'xbq_12345678',
+  quote_id: cnHkQuote.id,
   beneficiary_id: 'xbb_12345678',
   invoice_id: invoice.id,
+});
+```
+
+Transfers to the euro zone use the `mx_to_eur` direction and an `iban` beneficiary with a `bic`:
+
+```javascript
+const ibanBeneficiary = await fintocClient.v2.crossborder.beneficiaries.create({
+  account_scheme: 'iban',
+  currency: 'EUR',
+  country: 'DE',
+  holder_type: 'business',
+  business_name: 'Acme GmbH',
+  account_identifier: 'DE89370400440532013000',
+  bank_name: 'Commerzbank',
+  bic: 'COBADEFFXXX',
+});
+
+const eurQuote = await fintocClient.v2.crossborder.quotes.create({
+  direction: 'mx_to_eur',
+  beneficiary_id: ibanBeneficiary.id,
+  target_amount: 500000,
+});
+
+const eurTransfer = await fintocClient.v2.crossborder.transfers.create({
+  quote_id: eurQuote.id,
+  beneficiary_id: ibanBeneficiary.id,
 });
 ```
 
