@@ -457,6 +457,8 @@ const eurTransfer = await fintocClient.v2.crossborder.transfers.create({
 Mexican direct debit mandates are created as `multipart/form-data`. Nested fields are sent as `parent[child]` and the consent documents are passed as file descriptors. The contract can be a PDF, JPEG or PNG, while the selfie and both sides of the ID must be JPEG or PNG:
 
 ```javascript
+import fs from 'node:fs';
+
 const document = (path, contentType) => ({
   data: fs.readFileSync(path),
   filename: path,
