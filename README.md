@@ -454,13 +454,13 @@ const eurTransfer = await fintocClient.v2.crossborder.transfers.create({
 
 ### Payment methods
 
-Mexican direct debit mandates are created as `multipart/form-data`. Nested fields are sent as `parent[child]` and the consent documents are passed as file descriptors:
+Mexican direct debit mandates are created as `multipart/form-data`. Nested fields are sent as `parent[child]` and the consent documents are passed as file descriptors. The contract can be a PDF, JPEG or PNG, while the selfie and both sides of the ID must be JPEG or PNG:
 
 ```javascript
-const document = (path) => ({
+const document = (path, contentType) => ({
   data: fs.readFileSync(path),
   filename: path,
-  contentType: 'application/pdf',
+  contentType,
 });
 
 const paymentMethod = await fintocClient.v2.paymentMethods.create({
@@ -473,10 +473,10 @@ const paymentMethod = await fintocClient.v2.paymentMethods.create({
     interval_count: 1,
     max_amount: 100000,
     consent_documents: {
-      contract: document('contract.pdf'),
-      selfie: document('selfie.pdf'),
-      id_front: document('id_front.pdf'),
-      id_back: document('id_back.pdf'),
+      contract: document('contract.pdf', 'application/pdf'),
+      selfie: document('selfie.jpg', 'image/jpeg'),
+      id_front: document('id_front.jpg', 'image/jpeg'),
+      id_back: document('id_back.png', 'image/png'),
     },
   },
 });
