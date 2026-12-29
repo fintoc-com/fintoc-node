@@ -59,6 +59,7 @@ jobs:
     needs: resolve
     if: github.ref == 'refs/heads/master' && needs.resolve.outputs.bump != ''
     runs-on: ubuntu-24.04
+    environment: fin-releases
     concurrency:
       group: release
       cancel-in-progress: false
