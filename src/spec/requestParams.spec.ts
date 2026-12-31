@@ -95,7 +95,11 @@ test.serial('refresh intent create sends bank_account_ids as a bracketed query a
 });
 
 test.serial('payment method installments sends amount and currency as query parameters', async (t) => {
-  request.resolves({ data: { available_installments: [3, 6, 12] } });
+  const installmentOptions = [
+    { count: 3, financed_by: 'merchant' },
+    { count: 6, financed_by: 'issuer' },
+  ];
+  request.resolves({ data: { available_installments: [3, 6], installment_options: installmentOptions } });
 
   const installments = await new Fintoc('sk_test_installments').v2.paymentMethods.installments(
     'pm_123',
@@ -106,5 +110,9 @@ test.serial('payment method installments sends amount and currency as query para
   t.is(config.method, 'get');
   t.true(config.url.endsWith('/v2/payment_methods/pm_123/installments'));
   t.deepEqual(config.params, { amount: 100000, currency: 'CLP' });
-  t.deepEqual(installments.available_installments, [3, 6, 12]);
+  t.deepEqual(installments.available_installments, [3, 6]);
+  t.deepEqual(
+    installments.installment_options.map(({ count, financed_by }: Record<string, unknown>) => ({ count, financed_by })),
+    installmentOptions,
+  );
 });
