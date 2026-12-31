@@ -493,13 +493,25 @@ A payment method can be canceled by its id:
 const canceledPaymentMethod = await fintocClient.v2.paymentMethods.cancel(paymentMethod.id);
 ```
 
-The installments available for a card payment method are fetched for an amount and currency. Debit, prepaid and foreign cards return an empty list:
+The installments available for a card payment method are fetched for an amount and currency. Each option in `installment_options` has the number of installments (`count`) and who finances them (`issuer` or `merchant`). Debit, prepaid and foreign cards return an empty list:
 
 ```javascript
-const { available_installments } = await fintocClient.v2.paymentMethods.installments(
+const { installment_options } = await fintocClient.v2.paymentMethods.installments(
   'pm_0ujsswThIGTUYm2K8FjOOfXtY1K',
   { amount: 100000, currency: 'CLP' },
 );
+for (const { count, financed_by } of installment_options) {
+  console.log(count, financed_by);
+}
+```
+
+The `card` of a card payment method (`null` when the card is no longer available) tells whether the CVC must be collected to charge it (`cvc_required`) and where it is stored (`external_provider`, `null` when stored in Fintoc):
+
+```javascript
+const { card } = await fintocClient.v2.paymentMethods.get('pm_0ujsswThIGTUYm2K8FjOOfXtY1K');
+if (card) {
+  console.log(card.cvc_required, card.external_provider);
+}
 ```
 
 ### Payouts
@@ -559,6 +571,16 @@ Request an account refresh using the link’s `link_token`. Results arrive throu
 const refreshIntent = await fintocClient.refreshIntents.create({
   link_token: 'link_token',
   refresh_type: 'only_last',
+});
+```
+
+By default every refreshable account of the link is refreshed. Pass `bank_account_ids` to refresh only some of them:
+
+```javascript
+const refreshIntent = await fintocClient.refreshIntents.create({
+  link_token: 'link_token',
+  refresh_type: 'only_last',
+  bank_account_ids: ['acc_nMNejK7BT8oGbvO4', 'acc_ZBw6OxvSfX6Qk7LM'],
 });
 ```
 

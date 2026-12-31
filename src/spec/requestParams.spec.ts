@@ -81,8 +81,25 @@ test.serial('refresh intent create sends its arguments as query parameters', asy
   t.is(config.data, undefined);
 });
 
+test.serial('refresh intent create sends bank_account_ids as a bracketed query array', async (t) => {
+  await new Fintoc('sk_test_refresh').refreshIntents.create({
+    link_token: 'link_token',
+    bank_account_ids: ['acc_123', 'acc_456'],
+  });
+
+  const config = request.firstCall.args[0];
+  t.deepEqual(config.params, { link_token: 'link_token', bank_account_ids: ['acc_123', 'acc_456'] });
+  t.is(config.data, undefined);
+  const uri = decodeURIComponent(axios.getUri({ url: config.url, params: config.params }));
+  t.true(uri.endsWith('?link_token=link_token&bank_account_ids[]=acc_123&bank_account_ids[]=acc_456'));
+});
+
 test.serial('payment method installments sends amount and currency as query parameters', async (t) => {
-  request.resolves({ data: { available_installments: [3, 6, 12] } });
+  const installmentOptions = [
+    { count: 3, financed_by: 'merchant' },
+    { count: 6, financed_by: 'issuer' },
+  ];
+  request.resolves({ data: { available_installments: [3, 6], installment_options: installmentOptions } });
 
   const installments = await new Fintoc('sk_test_installments').v2.paymentMethods.installments(
     'pm_123',
@@ -93,5 +110,9 @@ test.serial('payment method installments sends amount and currency as query para
   t.is(config.method, 'get');
   t.true(config.url.endsWith('/v2/payment_methods/pm_123/installments'));
   t.deepEqual(config.params, { amount: 100000, currency: 'CLP' });
-  t.deepEqual(installments.available_installments, [3, 6, 12]);
+  t.deepEqual(installments.available_installments, [3, 6]);
+  t.deepEqual(
+    installments.installment_options.map(({ count, financed_by }: Record<string, unknown>) => ({ count, financed_by })),
+    installmentOptions,
+  );
 });
